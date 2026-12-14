@@ -1,9 +1,16 @@
 (function () {
   var ROUND = '__ROUND__';
-  var KEY = 'recheck::' + location.pathname;
+  var ROUND_ID = '__ROUND_ID__';
+  var KEY = 'recheck::' + (ROUND_ID || location.pathname);
   var ALL = __ITEMS__;
   var st = {};
-  try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { st = {}; }
+  try {
+    st = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (!Object.keys(st).length && ROUND_ID) {
+      var legacy = localStorage.getItem('recheck::' + location.pathname);
+      if (legacy) { st = JSON.parse(legacy); localStorage.setItem(KEY, legacy); }
+    }
+  } catch (e) { st = {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
   var dots = document.getElementById('dots');
@@ -81,7 +88,9 @@
     renderMathInElement(el, {
       delimiters: [
         { left: '$$', right: '$$', display: true },
-        { left: '$', right: '$', display: false }
+        { left: '$', right: '$', display: false },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true }
       ],
       throwOnError: false
     });

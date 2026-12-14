@@ -334,14 +334,39 @@ table.chain tr:last-child td{border-bottom:0}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media print{
-  .fab,.qpanel,.toast{display:none!important}
+  .fab,.qpanel,.toast,.vtabs{display:none!important}
   .bar,.tools,.self,.dfoot,.nav2,.dhead-act,.pmaster,header.top{display:none!important}
   body{background:#fff;font-size:12.5px}
   .body,.sol{display:block!important}
-  .step,.card,.hint,.prac{break-inside:avoid}
+  .step,.card,.hint,.prac,.kcard{break-inside:avoid}
   .hint p{display:block!important}
   .stats>div,.pitem{break-inside:avoid}
 }
+/* ---------- 视图切换与钥匙反例 ---------- */
+.vtabs{display:flex;gap:8px;margin:0 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.vtab{font-family:inherit;font-size:13px;font-weight:500;padding:6px 14px;border-radius:6px;
+  border:1px solid transparent;background:transparent;color:var(--ink3);cursor:pointer;transition:.12s}
+.vtab:hover{color:var(--ink);background:var(--soft)}
+.vtab.on{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:0 1px 2px rgba(31,35,40,.06)}
+.tag5{font-family:var(--mono);font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;margin-right:6px}
+.tag5.t-err{background:var(--warnbg);color:var(--warn)}
+.tag5.t-opt{background:var(--doingbg);color:var(--doing)}
+.tag5.t-star{background:var(--accentbg);color:var(--blue)}
+.fast-tip{background:#f0f9f2;border:1px solid rgba(26,127,55,.25);border-left:3px solid var(--green);
+  border-radius:0 6px 6px 0;padding:12px 16px;margin:0 0 14px;font-size:14px;line-height:1.8}
+.fast-tip b{color:var(--green);font-size:12px;display:block;margin-bottom:4px;letter-spacing:.02em}
+.svgbox{margin:12px 0 4px;padding:10px;background:#fff;border:1px solid var(--line2);border-radius:6px;text-align:center;overflow-x:auto}
+.svgbox svg{max-width:100%;height:auto}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:26px}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.kcard h4{margin:0 0 8px;font-size:14.5px;font-weight:600;color:var(--ink)}
+.kcard .krow{font-size:13px;line-height:1.75;color:var(--ink2);margin:5px 0}
+.kcard .krow b{color:var(--ink3);font-size:11.5px;margin-right:6px}
+.kcard .kpit{margin-top:8px;padding:6px 10px;background:var(--warnbg);color:#a40e26;border-radius:4px;font-size:12.5px;line-height:1.65}
+.traps{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:13.5px}
+.traps th{background:var(--soft);color:var(--ink3);font-weight:500;font-size:12px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.traps td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.7;color:var(--ink2)}
+.traps tr:last-child td{border-bottom:0}
 @media (max-width:700px){
   .wrap{padding:0 16px}
   h1{font-size:19px}.dhead h2{font-size:18px}
@@ -388,17 +413,23 @@ table.chain tr:last-child td{border-bottom:0}
       <p class="sub" id="setSub"></p>
     </div>
     <div class="stats" id="setStats"></div>
-    <div class="tools">
-      <input id="q" type="text" placeholder="搜题型、考点、来源…">
-      <button class="fbtn on" data-filter="all">全部</button>
-      <button class="fbtn" data-filter="todo">未完成</button>
-      <button class="fbtn" data-filter="redo">待复测</button>
-      <button class="fbtn" data-filter="done">已掌握</button>
-      <button class="fbtn" id="copyAll" hidden>复制待问</button>
-      <button class="fbtn" id="copyProg">复制进度</button>
-      <button class="fbtn" id="copyCards">复制卡表</button>
+    <div class="vtabs" id="vtabs">
+      <button class="vtab on" data-view="probs">错题与母题 <span id="cntProbs"></span></button>
+      <button class="vtab" data-view="keys">钥匙与反例速查 <span id="cntKeys"></span></button>
     </div>
-    <div class="plist" id="plist"></div>
+    <div id="probView">
+      <div class="tools">
+        <input id="q" type="text" placeholder="搜题型、考点、来源…">
+        <button class="fbtn on" data-filter="all">全部</button>
+        <button class="fbtn" data-filter="todo">未完成</button>
+        <button class="fbtn" data-filter="redo">待复测</button>
+        <button class="fbtn" data-filter="done">已掌握</button>
+        <button class="fbtn" id="copyAll" hidden>复制待问</button>
+        <button class="fbtn" id="copyProg">复制进度</button>
+      </div>
+      <div class="plist" id="plist"></div>
+    </div>
+    <div id="keyView" hidden></div>
   </main>
 </div>
 
@@ -461,21 +492,18 @@ table.chain tr:last-child td{border-bottom:0}
 </script>
 <script>
 /* =====================================================================
-   1. 批次设置
+   1-3. 数据区（由 build-chapter.mjs 自动注入）
    ===================================================================== */
+/* __DATA_START__ */
 const SET = {
   key: 'demo',
   title: '示例 · 幂指函数极限',
-  sub: '点开逐步做；退出后进度还在。章末点「复制卡表」发我，用来筛折页卡。'
+  sub: '点开逐步做；进度只记本机。'
 };
 
-/* =====================================================================
-   2. 题目数据：按提交时间在数组末尾追加，不改旧条目
-   每题必带 date（YYYY-MM-DD），列表按数组顺序即时间顺序
-   ===================================================================== */
 const PROBLEMS = [
   {
-    id: 'p1', no: 'T01', date: '2026-11-07', mode: 'full',
+    id: 'p1', no: 'T01', date: '2026-11-07', mode: 'full', tag5: '×',
     title: '幂指函数极限：把「减 e」看成导数定义',
     source: '示例（AI 补充题）',
     err: '直接洛必达，越算越复杂',
@@ -485,54 +513,53 @@ const PROBLEMS = [
     chips: [{c:1,label:'① x 趋于 0'},{c:2,label:'② 幂指函数 (1+x)^(1/x)'}],
     steps: [
       {name:'条件拆解', ask:'这个极限是什么型？分子和分母各趋于什么？',
-       body:'<ul><li>x→0 时，(1+x)<sup>1/x</sup> → e，所以分子 (1+x)<sup>1/x</sup> − e → 0。</li><li>分母 x → 0。因此是 <b>0/0 型</b>，商的极限法则不能直接用。</li><li>隐含约束：底数要为正，需 x &gt; −1 且 x ≠ 0；只在去心邻域内讨论即可。</li></ul><div class="key">关键：分子不是「趋近某个数」，而是「趋近它自己的极限值 e」。这个「减掉极限值」的形状，是后面一切的路标。</div>'},
+       body:'<ul><li>x→0 时，(1+x)<sup>1/x</sup> → e，所以分子 (1+x)<sup>1/x</sup> − e → 0。</li><li>分母 x → 0。因此是 <b>0/0 型</b>，商的极限法则不能直接用。</li></ul><div class="key">关键：分子不是「趋近某个数」，而是「趋近它自己的极限值 e」。</div>'},
       {name:'目标锚定', ask:'「函数值 − 极限值，再除以 x」这个形状，你见过吗？',
-       body:'<ul><li>它正是导数定义：f′(x₀) = lim<sub>x→x₀</sub> [ f(x) − f(x₀) ] / (x − x₀)。</li><li>对照可见 f(x) = (1+x)<sup>1/x</sup>，x₀ = 0，而 f(0) 本无定义 —— 但极限是 e，于是<b>补充定义 f(0) = e</b>，把函数接成连续。</li><li>于是原式 = f′(0)。求极限的问题转化为求导数。</li></ul><div class="key">不要一上来就洛必达：这是 0/0 型没错，但分子求导仍会出现幂指函数，绕回原地。先认出「导数定义」这层结构，计算才有方向。</div>'},
+       body:'<ul><li>它正是导数定义：f′(x₀) = lim<sub>x→x₀</sub> [ f(x) − f(x₀) ] / (x − x₀)。</li><li>补充定义 f(0) = e，原式即为 f′(0)。</li></ul>'},
       {name:'搭桥连接', ask:'幂指函数怎么求导？需要展开到几阶？',
-       body:'<ul><li>取对数：令 y = (1+x)<sup>1/x</sup>，则 ln y = ln(1+x) / x。</li><li>两边对 x 求导，得 y′/y = [ x/(1+x) − ln(1+x) ] / x²。</li><li>分子是两个趋于 0 的量之差，用展开：ln(1+x) = x − x²/2 + o(x²)，1/(1+x) = 1 − x + x² + o(x²)，故 x/(1+x) = x − x² + o(x²)。</li><li>相减得 −x²/2 + o(x²)，除以 x² 后趋于 −1/2。所以 y′/y → −1/2。</li></ul><div class="key">展开到 x² 就够，因为分母是 x²。判断「展到几阶」的通用方法：看分母的最低次幂。</div>'}
+       body:'<ul><li>取对数求导并展开 ln(1+x) 到 x²，得 f′(0) = −e/2。</li></ul>'}
     ],
     hints: [
-      '把 (1+x)<sup>1/x</sup> 整体记作 f(x)。原式里的「减 e」—— e 是不是 f 在 x=0 处的极限值？',
-      '补充定义 f(0)=e，则原式就是 f′(0)。求 f′ 时对 ln f 求导，比对 f 本身求导容易得多。',
-      'f′/f = [x/(1+x) − ln(1+x)]/x²。把 ln(1+x) 与 1/(1+x) 都展开到 x²，相减后除以 x² 得 −1/2，再乘 f(0)=e。'
+      '把 (1+x)<sup>1/x</sup> 整体记作 f(x)。',
+      '补充定义 f(0)=e，原式即 f′(0)，对 ln f 求导。'
     ],
-    solution: '<p class="ln">令 f(x) = (1+x)<sup>1/x</sup>（x &gt; −1，x ≠ 0），并补充定义 f(0) = e，则 f 在 x = 0 处连续。</p><p class="ln">于是原式 = lim<sub>x→0</sub> [ f(x) − f(0) ] / (x − 0) = f′(0)。</p><p class="ln">当 x ≠ 0 时，由 ln f(x) = ln(1+x)/x 两边求导得</p><p class="m block">f′(x)/f(x) = [ x/(1+x) − ln(1+x) ] / x²</p><p class="ln">又 ln(1+x) = x − x²/2 + o(x²)，1/(1+x) = 1 − x + x² + o(x²)，故 x/(1+x) = x − x² + o(x²)，从而</p><p class="ln">x/(1+x) − ln(1+x) = −x²/2 + o(x²)，所以 f′(x)/f(x) → −1/2。</p><p class="ln">令 x → 0，得 f′(0) = f(0)·(−1/2) = −e/2。</p><p class="m block">lim<sub>x→0</sub> [ (1+x)<sup>1/x</sup> − e ] / x = −e/2</p>',
+    solution: '<p class="ln">令 f(x) = (1+x)<sup>1/x</sup>（x &gt; −1，x ≠ 0），补充定义 f(0) = e，则原式 = f′(0) = −e/2。</p>',
     review: {
       rows: [
-        ['分子 = 函数值 − 它的极限值，分母是一次增量','导数定义','把极限改写成 f′(0)'],
-        ['f 是幂指函数','取对数求导','把指数上的 x 拉下来'],
-        ['分母是 x²，说明只需二阶信息','泰勒展开到 x²','算出一阶项抵消后的系数']
+        ['分子 = 函数值 − 极限值，分母是一次增量','导数定义','把极限改写成 f′(0)']
       ],
       take: [
-        ['识别特征','出现「某函数 − 常数」且分母趋于 0，先问这个常数是不是该函数的极限值或函数值。'],
-        ['可迁移判据','幂指函数求导一律先取对数；不要对 u^v 直接套幂函数或指数函数公式。'],
-        ['阶数判断','分母是 xⁿ，展开就做到 xⁿ；多展无用，少展不够。'],
-        ['易错','忘记补充定义 f(0)=e，导致 f′(0) 无从谈起；或把极限 e 直接当函数值代入后求导。', true]
+        ['识别特征','出现「某函数 − 常数」且分母趋于 0，先问常数是不是极限值。'],
+        ['易错','忘记补充定义 f(0)=e。', true]
       ]
     },
-    practice: {q:'求 $\\lim_{x\\to 0}\\frac{x-\\ln(1+x)}{x^2}$。', a:'展开 $\\ln(1+x)=x-\\frac{x^2}{2}+o(x^2)$，得 $x-\\ln(1+x)=\\frac{x^2}{2}+o(x^2)$，故极限为 $\\frac12$。同一判据：分母 $x^2$，展开到 $x^2$，一阶项必须抵消完。'}
-  },
+    practice: {q:'求 $\\lim_{x\\to 0}\\frac{x-\\ln(1+x)}{x^2}$。', a:'展开 $\\ln(1+x)=x-\\frac{x^2}{2}+o(x^2)$，极限为 $\\frac12$。'}
+  }
 ];
 
-/* =====================================================================
-   3. 问答历史（AI 写回；页面只读）
-   新增一条：{ pid, loc, q, a, d }
-   · pid 对应题目 id；loc 写「第二步 · 目标锚定」这类位置
-   · q 必须照抄学生原话，不要改写；a 可写简单 HTML（p / ul / span.m）
-   · 按时间顺序追加，最新的放最后
-   ===================================================================== */
-const QA_LOG = [
-  { pid:'p1', loc:'完整解答', d:'2026-11-07',
-    q:'为什么不能直接对分子用洛必达？',
-    a:'<p>因为分子 (1+x)<sup>1/x</sup> 求导后仍是幂指函数的导数，式子里照样有 ln(1+x) 和 1/x，比原式更复杂——等于把问题往后推一轮。</p><p>洛必达不是「0/0 就能用」，判据是：求导后是否更简单、是否真能定出值。这里认出导数定义，两步就收口。</p>' }
+const KEY_CARDS = [
+  { title: '幂指函数极限（减极限值型）', key: '分子出现 f(x)−A 且分母趋于 0，A 恰好是 lim f(x)', steps: '① 补定义 f(x₀)=A；② 写成 f′(x₀)；③ 取对数求导并按分母阶数展开', pit: '直接洛必达会越导越繁；不可把极限值直接当原函数值代入' }
 ];
 
+const TRAPS = [
+  { point: '幂指函数底数正定性', case: '(1+x)^(1/x) 隐含 1+x > 0', check: '确认在去心邻域内底数恒正后再取对数' }
+];
+
+const QA_LOG = [];
+/* __DATA_END__ */
+
 /* =====================================================================
-   4. 状态
+   4. 状态（稳定 key + 旧键自动迁移）
    ===================================================================== */
-const KEY = 'shuyi.set.' + (SET.key || 'ch') + '|' + location.pathname;
+const KEY = 'shuyi.set.' + (SET.key || 'ch');
 let ST = {};
-try { ST = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { ST = {}; }
+try {
+  ST = JSON.parse(localStorage.getItem(KEY) || '{}');
+  if (!Object.keys(ST).length) {
+    const legacy = localStorage.getItem(KEY + '|' + location.pathname);
+    if (legacy) { ST = JSON.parse(legacy); localStorage.setItem(KEY, legacy); }
+  }
+} catch(e) { ST = {}; }
 
 function ps(id){ if(!ST[id]) ST[id] = {opened:{}, self:{}, hints:{}, unlocked:false}; return ST[id]; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
@@ -597,10 +624,12 @@ function renderHome(){
 
   list.innerHTML = items.map(p=>{
     const st = statusOf(p), pct = pctOf(p);
+    const t5 = p.tag5 || '×';
+    const t5Cls = t5 === '★' ? 't-star' : (t5 === '△' ? 't-opt' : 't-err');
     return '<a class="pitem" href="#/p/' + p.id + '">' +
       '<span class="pnum">' + p.no + '</span>' +
       '<div class="pmain">' +
-        '<p class="ptitle">' + p.title + '</p>' +
+        '<p class="ptitle"><span class="tag5 ' + t5Cls + '">' + t5 + '</span>' + p.title + '</p>' +
         '<div class="pmeta"><span>' + (p.date || '—') + '</span><span class="sep">·</span><span>' + p.source + '</span><span class="sep">·</span><span>难度 ' + p.level + '</span><span class="sep">·</span><span>' + (p.steps||[]).length + ' 步</span></div>' +
         '<div class="ptags">' + p.tags.map(t=>'<span>' + t + '</span>').join('') +
           (pendingOf(p.id) ? '<span class="qbadge">待问 ' + pendingOf(p.id) + '</span>' : '') +
@@ -649,10 +678,40 @@ document.getElementById('copyProg').addEventListener('click', function(){
   });
   copyToClip('【进度】' + SET.title + ' ' + today + '\n' + lines.join('\n'), '已复制本章进度，粘回对话即可写进进度.md');
 });
-document.getElementById('copyCards').addEventListener('click', function(){
-  const rows = PROBLEMS.map(p=>[p.no, p.title, p.err || '—', STATUS_TEXT[statusOf(p)], p.date || '—'].join('｜'));
-  copyToClip('【卡表】' + SET.title + '\n编号｜题型｜错因｜状态｜日期\n' + rows.join('\n'), '已复制卡表，粘回对话即可筛折页卡');
+function renderKeysView(){
+  const kc = (typeof KEY_CARDS !== 'undefined' ? KEY_CARDS : []);
+  const tr = (typeof TRAPS !== 'undefined' ? TRAPS : []);
+  const cp = document.getElementById('cntProbs'), ck = document.getElementById('cntKeys');
+  if(cp) cp.textContent = '(' + PROBLEMS.length + ')';
+  if(ck) ck.textContent = '(' + (kc.length + tr.length) + ')';
+  const kv = document.getElementById('keyView');
+  if(!kv) return;
+  let h = '<h3 style="font-size:15px;margin:0 0 12px">题型认型钥匙卡</h3>';
+  h += kc.length ? '<div class="kgrid">' + kc.map(c=>
+    '<article class="kcard"><h4>' + c.title + '</h4>' +
+    '<div class="krow"><b>钥匙</b>' + c.key + '</div>' +
+    '<div class="krow"><b>三步</b>' + c.steps + '</div>' +
+    (c.pit ? '<div class="kpit"><b>避坑</b> ' + c.pit + '</div>' : '') +
+    '</article>'
+  ).join('') : '<p class="empty">暂无钥匙卡。</p>';
+  h += '<h3 style="font-size:15px;margin:18px 0 12px">本章高频反例与边界设坑速查</h3>';
+  h += tr.length ? '<table class="traps"><tr><th style="width:24%">设坑点</th><th style="width:38%">典型反例 / 陷阱</th><th>核查动作</th></tr>' +
+    tr.map(t=>'<tr><td><b>' + t.point + '</b></td><td>' + t.case + '</td><td>' + t.check + '</td></tr>').join('') +
+    '</table>' : '<p class="empty">暂无设坑记录。</p>';
+  kv.innerHTML = h;
+  renderMath(kv);
+}
+document.querySelectorAll('.vtab').forEach(b=>{
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.vtab').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const isKey = b.dataset.view === 'keys';
+    document.getElementById('probView').hidden = isKey;
+    document.getElementById('keyView').hidden = !isKey;
+    if(isKey) renderKeysView();
+  });
 });
+renderKeysView();
 
 /* =====================================================================
    6. 详情
@@ -683,12 +742,16 @@ function renderDetail(p){
   let html = '';
 
   let q = '<div class="card"><div class="stem">' + p.stem + '</div>';
+  if(p.svg){ q += '<div class="svgbox">' + p.svg + '</div>'; }
   if(p.chips && p.chips.length){
     q += '<div class="chips">' + p.chips.map(c=>'<button class="chip" data-c="' + c.c + '">' + c.label + '</button>').join('') + '</div>';
     q += '<p class="tip">点条件，看它在题干里的位置。</p>';
   }
   q += '</div>';
   html += sec('题目', q);
+  if(p.fast_tip){
+    html += sec('选填 ≤3 分钟快解', '<div class="fast-tip"><b>特值 / 反例 / 对称性速通</b>' + p.fast_tip + '</div>');
+  }
 
   const steps = p.steps || [];
   if(steps.length){

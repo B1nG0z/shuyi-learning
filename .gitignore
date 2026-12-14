@@ -1,5 +1,7 @@
-# 客户端写入的本地安装元数据，与技能内容无关
+# 客户端、环境自检缓存与个人本地配置
 _user_meta.json
+.shuyi-env.json
+config.local.md
 
 # 系统垃圾文件
 .DS_Store
