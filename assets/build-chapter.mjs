@@ -41,7 +41,8 @@ function safeJson(obj) {
 
 function defaultHtmlPath(chJsonPath) {
   const dir = path.dirname(path.resolve(chJsonPath));
-  const base = path.basename(dir);
+  const rawBase = path.basename(dir);
+  const base = rawBase === '伴学' ? path.basename(path.dirname(dir)) : rawBase;
   const m = base.match(/^\d+_(.+)$/);
   const name = m ? m[1] : base;
   return path.join(dir, `${name}_错题本.html`);

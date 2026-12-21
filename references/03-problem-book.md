@@ -33,7 +33,7 @@ node assets/build-chapter.mjs <章目录>/chapter.json
 
 选填/增强字段：
 - `fast_tip`：**选填题必写**，给出 `≤3 分钟考场快解`（特值/二阶阵/反例/对称性）；
-- `trigger`（题干触发词）、`flaw_intuition`（当时错误直觉，按 02 优先采纳学生自述精炼）、`prereq_tags`（供 04 FIRe 顺延的前置知识点标签）；
+- `trigger`（题干触发词）、`flaw_intuition`（当时错误直觉）、`prereq_tags`（供 04 FIRe 顺延的前置知识点标签）；
 - `svg`（按 06 生成的紧凑内联 `<svg>...</svg>` 字符串）；
 - `chips`、`steps`（`[{name, ask, body}]`）、`hints`、`review`（`{rows, take}`）、`practice`（`{q, a}`）。
 
